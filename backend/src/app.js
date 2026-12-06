@@ -12,7 +12,18 @@ import { uploadRoot } from "./middlewares/upload.js";
 export function createApp(pool) {
   const app = express();
   app.locals.pool = pool;
-  app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:5173" }));
+  const allowedOrigins = new Set(
+    (process.env.FRONTEND_URL || "http://localhost:5173")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+  );
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      return callback(new Error("Origen no permitido por CORS"));
+    }
+  }));
   app.use(express.json({ limit: "1mb" }));
   app.use("/uploads", express.static(uploadRoot, { fallthrough: false, maxAge: "1d" }));
 
