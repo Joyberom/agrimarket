@@ -21,6 +21,7 @@
 .products-table-react .admin-product-name { min-width: 0; }
 .products-table-react .admin-product-name strong { overflow-wrap: anywhere; }
 .products-table-responsive { max-width: 100%; }
+.responsive-admin-table-wrapper { max-width: 100%; }
 .loading-state { padding: 40px 0; text-align: center; color: #879187; }
 .seller-product-form { margin: 18px 0; padding: 18px; border: 1px solid #e6ebe4; border-radius: 7px; background: #fff; }
 .seller-product-form h2 { margin: 0 0 16px; color: #344538; font-family: var(--font-heading); font-size: 15px; }
@@ -38,13 +39,14 @@
   .dashboard-sidebar { position: static; display: flex; flex-direction: row; flex-wrap: wrap; }
   .dashboard-sidebar .sidebar-note { display: none; }
   .dashboard-nav-react { width: auto; }
-  .products-table-responsive { overflow: visible; }
-  .products-table-react { display: block; min-width: 0; }
-  .products-table-react thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .products-table-react tbody { display: grid; gap: 12px; padding: 12px; }
-  .products-table-react tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid #e6ebe4; border-radius: 7px; background: #fff; }
-  .products-table-react tbody td { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
-  .products-table-react tbody td::before { color: #879187; content: attr(data-label); font-size: 9px; font-weight: 700; text-transform: uppercase; }
-  .products-table-react tbody td:first-child { grid-column: 1 / -1; }
-  .products-table-react tbody td:last-child { flex-direction: row; align-items: center; gap: 8px; }
+  .products-table-responsive, .responsive-admin-table-wrapper { overflow: visible; }
+  .products-table-react, .responsive-admin-table { display: block; min-width: 0; }
+  .products-table-react thead, .responsive-admin-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .products-table-react tbody, .responsive-admin-table tbody { display: grid; gap: 12px; padding: 12px; }
+  .products-table-react tbody tr, .responsive-admin-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid #e6ebe4; border-radius: 7px; background: #fff; }
+  .products-table-react tbody td, .responsive-admin-table tbody td { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .products-table-react tbody td::before, .responsive-admin-table tbody td::before { color: #879187; content: attr(data-label); font-size: 9px; font-weight: 700; text-transform: uppercase; }
+  .products-table-react tbody td:first-child, .responsive-admin-table tbody td:first-child { grid-column: 1 / -1; }
+  .products-table-react tbody td:last-child, .responsive-admin-table tbody td[data-label="Acciones"] { flex-direction: row; align-items: center; gap: 8px; }
+  .responsive-admin-table tbody td[data-label="Noticia"] small { color: #718073; line-height: 1.45; }
 }
