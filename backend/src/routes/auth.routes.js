@@ -52,6 +52,28 @@ router.get("/me", authenticate, asyncHandler(async (req, res) => {
   res.json({ user: publicUser(rows[0]) });
 }));
 
+router.put("/password", authenticate, asyncHandler(async (req, res) => {
+  const currentPassword = String(req.body.currentPassword || "");
+  const newPassword = String(req.body.newPassword || "");
+  if (!currentPassword || newPassword.length < 6) {
+    return res.status(400).json({ message: "Ingresa tu contraseña actual y una nueva contraseña de al menos 6 caracteres." });
+  }
+
+  const pool = req.app.locals.pool;
+  const [rows] = await pool.execute("SELECT password_hash FROM users WHERE id = ?", [req.user.id]);
+  if (!rows.length) return res.status(404).json({ message: "Usuario no encontrado." });
+  if (!(await bcrypt.compare(currentPassword, rows[0].password_hash))) {
+    return res.status(400).json({ message: "La contraseña actual no es correcta." });
+  }
+  if (await bcrypt.compare(newPassword, rows[0].password_hash)) {
+    return res.status(400).json({ message: "La nueva contraseña debe ser diferente a la actual." });
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  await pool.execute("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, req.user.id]);
+  res.json({ message: "Contraseña actualizada correctamente." });
+}));
+
 router.post("/logout", authenticate, (req, res) => res.json({ message: "Sesión cerrada correctamente." }));
 
 export default router;

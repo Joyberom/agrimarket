@@ -121,7 +121,7 @@ function CartPanel({ open, onClose, cart, setCart, user, openAuth, notify, onPur
   </>;
 }
 
-function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged }) {
+function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged, onUserUpdated }) {
   const [view, setView] = useState("overview");
   const [data, setData] = useState({ products: [], orders: [], users: [], categories: [], news: [] });
   const [loading, setLoading] = useState(true);
@@ -129,6 +129,10 @@ function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged }) {
   const [newsFormOpen, setNewsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [editingNews, setEditingNews] = useState(null);
+  const [editingUser, setEditingUser] = useState(null);
+  const [savingUser, setSavingUser] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -235,6 +239,82 @@ function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged }) {
     }
   }
 
+  async function saveUser(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setSavingUser(true);
+    try {
+      await api(`/users/${editingUser.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          name: form.get("name"),
+          email: form.get("email"),
+          role: form.get("role"),
+          farmName: form.get("farmName")
+        })
+      });
+      setEditingUser(null);
+      await load();
+      notify("Información del usuario actualizada.");
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setSavingUser(false);
+    }
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setSavingProfile(true);
+    try {
+      const result = await api(`/users/${user.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          name: form.get("name"),
+          email: form.get("email"),
+          farmName: form.get("farmName") || ""
+        })
+      });
+      if (result.token) localStorage.setItem("agrimarket_token", result.token);
+      localStorage.setItem("agrimarket_user", JSON.stringify(result.user));
+      onUserUpdated(result.user);
+      notify("Tu información se actualizó correctamente.");
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function changePassword(event) {
+    event.preventDefault();
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const newPassword = form.get("newPassword");
+    if (newPassword !== form.get("confirmPassword")) {
+      notify("Las contraseñas nuevas no coinciden.");
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await api("/auth/password", {
+        method: "PUT",
+        body: JSON.stringify({
+          currentPassword: form.get("currentPassword"),
+          newPassword
+        })
+      });
+      formElement.reset();
+      notify("Contraseña actualizada correctamente.");
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
   const ownedProducts = user.role === "seller" ? data.products.filter(product => product.ownerId === user.id) : data.products;
   const sales = data.orders.reduce((sum, order) => sum + Number(order.total), 0);
   const dateInput = value => value ? String(value).replace(" ", "T").slice(0, 16) : "";
@@ -245,6 +325,7 @@ function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged }) {
       <aside className="dashboard-sidebar">
         <span className="sidebar-label">{user.role === "admin" ? "ADMINISTRACIÓN" : user.role === "seller" ? "PRODUCTOR" : "MI CUENTA"}</span>
         <button className={`dashboard-nav dashboard-nav-react ${view === "overview" ? "active" : ""}`} onClick={() => setView("overview")}><i className="bi bi-grid"></i> Resumen</button>
+        <button className={`dashboard-nav dashboard-nav-react ${view === "account" ? "active" : ""}`} onClick={() => setView("account")}><i className="bi bi-person-gear"></i> Mi cuenta</button>
         {user.role === "seller" && <button className={`dashboard-nav dashboard-nav-react ${view === "orders" ? "active" : ""}`} onClick={() => setView("orders")}><i className="bi bi-bag-check"></i> Pedidos de mis productos</button>}
         {(user.role === "customer" || user.role === "admin") && <button className={`dashboard-nav dashboard-nav-react ${view === "orders" ? "active" : ""}`} onClick={() => setView("orders")}><i className="bi bi-bag-check"></i> {user.role === "admin" ? "Pedidos" : "Mis pedidos"}</button>}
         {user.role === "seller" && <button className={`dashboard-nav dashboard-nav-react ${view === "my-purchases" ? "active" : ""}`} onClick={() => setView("my-purchases")}><i className="bi bi-basket"></i> Mis compras</button>}
@@ -261,6 +342,30 @@ function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged }) {
           {view === "overview" && <>
             <div className="dashboard-title"><div><span className="eyebrow">PANEL DE CONTROL</span><h1>Resumen general</h1></div></div>
             <div className="admin-kpis"><article><span>{user.role === "seller" ? "Ventas de mis productos" : "Ventas registradas"}</span><strong>{money.format(sales)}</strong></article><article><span>Pedidos</span><strong>{data.orders.length}</strong></article><article><span>{user.role === "seller" ? "Mis productos" : "Productos"}</span><strong>{ownedProducts.length}</strong></article>{user.role === "admin" && <article><span>Usuarios</span><strong>{data.users.length}</strong></article>}</div>
+          </>}
+
+          {view === "account" && <>
+            <div className="dashboard-title"><div><span className="eyebrow">CONFIGURACIÓN</span><h1>Mi cuenta</h1><p>Actualiza tus datos y administra tu contraseña de acceso.</p></div></div>
+            <div className="account-settings-grid">
+              <form className="seller-product-form" onSubmit={saveProfile}>
+                <h2>Información personal</h2>
+                <div className="row g-3">
+                  <div className="col-12"><label>Nombre completo</label><input className="form-control" name="name" defaultValue={user.name} maxLength="120" required /></div>
+                  <div className="col-12"><label>Correo electrónico</label><input className="form-control" name="email" type="email" defaultValue={user.email} maxLength="180" required /></div>
+                  {user.role === "seller" && <div className="col-12"><label>Finca o negocio</label><input className="form-control" name="farmName" defaultValue={user.farmName || ""} maxLength="180" required /></div>}
+                  <div className="col-12"><button className="btn btn-primary" disabled={savingProfile}>{savingProfile ? "Guardando..." : "Guardar información"}</button></div>
+                </div>
+              </form>
+              <form className="seller-product-form" onSubmit={changePassword}>
+                <h2>Cambiar contraseña</h2>
+                <div className="row g-3">
+                  <div className="col-12"><label>Contraseña actual</label><input className="form-control" name="currentPassword" type="password" autoComplete="current-password" required /></div>
+                  <div className="col-12"><label>Nueva contraseña</label><input className="form-control" name="newPassword" type="password" autoComplete="new-password" minLength="6" required /></div>
+                  <div className="col-12"><label>Confirmar nueva contraseña</label><input className="form-control" name="confirmPassword" type="password" autoComplete="new-password" minLength="6" required /></div>
+                  <div className="col-12"><button className="btn btn-primary" disabled={savingPassword}>{savingPassword ? "Actualizando..." : "Cambiar contraseña"}</button></div>
+                </div>
+              </form>
+            </div>
           </>}
 
           {(view === "orders" || view === "my-purchases") && <>
@@ -289,7 +394,17 @@ function Dashboard({ user, onClose, onLogout, notify, onCatalogChanged }) {
 
           {view === "users" && user.role === "admin" && <>
             <div className="dashboard-title"><div><span className="eyebrow">COMUNIDAD</span><h1>Usuarios</h1></div></div>
-            <div className="admin-panel"><div className="table-responsive responsive-admin-table-wrapper"><table className="admin-table-react responsive-admin-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Finca</th></tr></thead><tbody>{data.users.map(account => <tr key={account.id}><td data-label="Nombre">{account.name}</td><td data-label="Correo">{account.email}</td><td data-label="Tipo">{account.role === "seller" ? "Productor" : "Comprador"}</td><td data-label="Finca">{account.farmName || "—"}</td></tr>)}</tbody></table></div></div>
+            {editingUser && <form className="seller-product-form" onSubmit={saveUser} key={editingUser.id}>
+              <h2>Editar usuario</h2>
+              <div className="row g-3">
+                <div className="col-md-6"><label>Nombre completo</label><input className="form-control" name="name" defaultValue={editingUser.name} maxLength="120" required /></div>
+                <div className="col-md-6"><label>Correo electrónico</label><input className="form-control" name="email" type="email" defaultValue={editingUser.email} maxLength="180" required /></div>
+                <div className="col-md-4"><label>Tipo de cuenta</label><select className="form-select" name="role" defaultValue={editingUser.role}><option value="customer">Comprador</option><option value="seller">Productor</option></select></div>
+                <div className="col-md-5"><label>Finca o negocio</label><input className="form-control" name="farmName" defaultValue={editingUser.farmName || ""} maxLength="180" /></div>
+                <div className="col-md-3 d-flex align-items-end gap-2"><button className="btn btn-primary" disabled={savingUser}>{savingUser ? "Guardando..." : "Guardar"}</button><button className="btn btn-light" type="button" onClick={() => setEditingUser(null)}>Cancelar</button></div>
+              </div>
+            </form>}
+            <div className="admin-panel"><div className="table-responsive responsive-admin-table-wrapper"><table className="admin-table-react responsive-admin-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Finca</th><th>Acción</th></tr></thead><tbody>{data.users.map(account => <tr key={account.id}><td data-label="Nombre">{account.name}</td><td data-label="Correo">{account.email}</td><td data-label="Tipo">{account.role === "seller" ? "Productor" : "Comprador"}</td><td data-label="Finca">{account.farmName || "—"}</td><td data-label="Acciones"><button className="btn btn-sm btn-outline-success" onClick={() => setEditingUser(account)} aria-label={`Editar ${account.name}`}><i className="bi bi-pencil"></i></button></td></tr>)}</tbody></table></div></div>
           </>}
 
           {view === "news" && user.role === "admin" && <>
@@ -429,7 +544,7 @@ export default function App() {
 
     <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onAuthenticated={account => { setUser(account); localStorage.setItem("agrimarket_user",JSON.stringify(account)); setDashboardOpen(true); }}/>
     <CartPanel open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart} user={user} openAuth={() => setAuthOpen(true)} notify={notify} onPurchased={refreshStorefront}/>
-    {dashboardOpen && user && <Dashboard user={user} onClose={() => setDashboardOpen(false)} onLogout={logout} notify={notify} onCatalogChanged={refreshStorefront}/>}
+    {dashboardOpen && user && <Dashboard user={user} onClose={() => setDashboardOpen(false)} onLogout={logout} notify={notify} onCatalogChanged={refreshStorefront} onUserUpdated={setUser}/>}
     {toast && <div className="toast-container position-fixed bottom-0 end-0 p-3"><div className="toast show"><div className="toast-body"><i className="bi bi-check-circle-fill me-2"></i>{toast}</div></div></div>}
   </>;
 }

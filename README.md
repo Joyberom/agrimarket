@@ -29,6 +29,8 @@ El catálogo inicial tiene imágenes de respaldo en `frontend/public/assets/imag
 
 El vendedor solo puede editar y eliminar sus productos, y puede también comprar como cliente. Los clientes pueden crear pedidos, pero no administrar productos. El administrador gestiona productos, usuarios, pedidos y noticias.
 
+Desde **Mi cuenta**, cualquier usuario puede actualizar su nombre y correo; los productores también pueden actualizar su finca. El cambio de contraseña requiere la contraseña actual y una nueva de al menos seis caracteres. El administrador puede editar los datos y el tipo de cuenta de compradores y productores; sus permisos se actualizan en la siguiente solicitud.
+
 Las noticias se publican según fecha inicial/final; si se vinculan con un producto y se activa la opción correspondiente, dejan de mostrarse cuando su inventario llega a cero.
 
 ## Ejecutar
