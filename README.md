@@ -25,6 +25,8 @@ npm.cmd run install:all
 
 Las imágenes nuevas se almacenan en `backend/uploads/products/<id-del-usuario>/` o `backend/uploads/news/<id-del-administrador>/`. La base de datos conserva la ruta pública, no el archivo. Se aceptan JPG, PNG y WebP de hasta 5 MB.
 
+El catálogo inicial tiene imágenes de respaldo en `frontend/public/assets/images/products`; si falta su copia bajo `/uploads` en el servidor, la interfaz usa esa imagen estática. Las imágenes nuevas de vendedores y noticias siguen necesitando almacenamiento persistente configurado en la API.
+
 El vendedor solo puede editar y eliminar sus productos, y puede también comprar como cliente. Los clientes pueden crear pedidos, pero no administrar productos. El administrador gestiona productos, usuarios, pedidos y noticias.
 
 Las noticias se publican según fecha inicial/final; si se vinculan con un producto y se activa la opción correspondiente, dejan de mostrarse cuando su inventario llega a cero.
@@ -52,8 +54,8 @@ El repositorio contiene el frontend y la API, pero Netlify solo publicará el fr
 
 1. Antes de subir el proyecto, confirme que `.env`, `frontend/.env`, `backend/.env`, `node_modules/`, `dist/` y `backend/uploads/` no estén incluidos. `.gitignore` ya los excluye. Nunca suba contraseñas, tokens ni imágenes de usuarios a GitHub.
 2. Importe el repositorio de GitHub en Netlify. La configuración de `netlify.toml` define `frontend` como directorio de compilación y `dist` como salida.
-3. En las variables de entorno de Netlify, defina `VITE_API_URL` con la URL pública de su API y el sufijo `/api`, por ejemplo `https://su-api.example.com/api`. Vuelva a desplegar después de definirla.
-4. Configure la API con las variables de `backend/.env.example`; use la URL principal del sitio Netlify en `FRONTEND_URL`, junto con las credenciales de su MySQL administrado. Aplique `backend/database/schema.sql` en esa base antes de iniciar la API.
+3. `netlify.toml` define `VITE_API_URL` para la API de Render de AGRIMARKET. Si ya existe una variable `VITE_API_URL` en el panel de Netlify, actualícela a `https://agrimarket-ztmh.onrender.com/api` o elimínela para usar el valor del archivo. Después, vuelva a desplegar.
+4. Configure en Render la variable `FRONTEND_URL` con ambos orígenes, separados por coma: `http://localhost:5173,https://appagrimarket.netlify.app` (reemplace el dominio Netlify si su sitio muestra otro). La API admite listas de orígenes después de desplegar esta versión. Configure las credenciales de MySQL administrado y aplique `backend/database/schema.sql`.
 5. Configure `UPLOADS_DIR` para que apunte a un volumen persistente montado por el proveedor de la API. Sin almacenamiento persistente, los archivos subidos pueden desaparecer cuando el servicio se reinicie o vuelva a desplegarse.
 
 ### Conexión a TiDB Cloud
