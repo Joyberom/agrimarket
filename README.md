@@ -55,7 +55,7 @@ El repositorio contiene el frontend y la API, pero Netlify solo publicará el fr
 1. Antes de subir el proyecto, confirme que `.env`, `frontend/.env`, `backend/.env`, `node_modules/`, `dist/` y `backend/uploads/` no estén incluidos. `.gitignore` ya los excluye. Nunca suba contraseñas, tokens ni imágenes de usuarios a GitHub.
 2. Importe el repositorio de GitHub en Netlify. La configuración de `netlify.toml` define `frontend` como directorio de compilación y `dist` como salida.
 3. `netlify.toml` define `VITE_API_URL` para la API de Render de AGRIMARKET. Si ya existe una variable `VITE_API_URL` en el panel de Netlify, actualícela a `https://agrimarket-ztmh.onrender.com/api` o elimínela para usar el valor del archivo. Después, vuelva a desplegar.
-4. Configure en Render la variable `FRONTEND_URL` con ambos orígenes, separados por coma: `http://localhost:5173,https://appagrimarket.netlify.app` (reemplace el dominio Netlify si su sitio muestra otro). La API admite listas de orígenes después de desplegar esta versión. Configure las credenciales de MySQL administrado y aplique `backend/database/schema.sql`.
+4. Configure en Render la variable `FRONTEND_URL` con ambos orígenes, separados por coma: `http://localhost:5173,https://teamagrimarket.netlify.app` (use el dominio exacto de su sitio Netlify). La API admite listas de orígenes en el commit `906e0ad` o posterior. Configure las credenciales de MySQL administrado y aplique `backend/database/schema.sql`.
 5. Configure `UPLOADS_DIR` para que apunte a un volumen persistente montado por el proveedor de la API. Sin almacenamiento persistente, los archivos subidos pueden desaparecer cuando el servicio se reinicie o vuelva a desplegarse.
 
 ### Conexión a TiDB Cloud
